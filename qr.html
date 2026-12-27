@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>QR card</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;500&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ffdfe6;color:#5a1433;font:300 16px/1.6 "Readex Pro",sans-serif;padding:24px 18px 60px}
+main{max-width:460px;margin:auto}canvas{width:100%;display:block;border-radius:18px;margin:18px 0;box-shadow:0 16px 50px rgba(196,60,112,.3)}
+input{width:100%;font:inherit;padding:12px 14px;border-radius:10px;border:1px solid #e2608f;background:#fff;color:#5a1433}
+button{font:inherit;font-weight:500;min-height:48px;padding:10px 24px;border:0;border-radius:26px;background:#8a1743;color:#fff;cursor:pointer}
+:focus-visible{outline:2px solid #8a1743;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <label for="url">Link inside the QR code</label>
+  <input id="url" type="url" dir="ltr">
+  <canvas id="card" width="1080" height="1440" role="img" aria-label="QR card"></canvas>
+  <button id="save" type="button">Save picture</button>
+</main>
+<script src="content.js"></script><script src="qr-lib.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), c = $("card"), g = c.getContext("2d"), HAND = '"Aref Ruqaa","Traditional Arabic","Geeza Pro",serif';
+$("url").value = new URLSearchParams(location.search).get("url") || location.href.split(/[?#]/)[0].replace(/qr\.html$/, "");
+const pics = {}, names = ["flower1", "flower2", "flower3", "flower4", "flower5", "flower6", "flower7", "flower8", "wing", "petal"];
+const pic = (n, x, y, s, r = 0, sx = 1) => { const m = pics[n]; if (!m) return; g.save(); g.translate(x, y); g.rotate(r); g.scale(sx, 1); g.drawImage(m, -s / 2, -s * m.height / m.width / 2, s, s * m.height / m.width); g.restore(); };
+function draw() {
+  let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const bg = g.createLinearGradient(0, 0, 0, 1440); bg.addColorStop(0, "#ffc9d8"); bg.addColorStop(.5, "#ffe2e9"); bg.addColorStop(1, "#fff1f0"); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1440);
+  for (let i = 0; i < 26; i++) pic("petal", rnd() * 1080, rnd() * 1440, 22 + rnd() * 30, rnd() * 6.3);
+  g.fillStyle = "#8a1743"; g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl"; g.font = `700 116px ${HAND}`; g.fillText(CONTENT.qrTitle, 540, 140, 940);
+  const X = 210, Y = 385, B = 660;
+  for (let pass = 0; pass < 2; pass++) for (let i = 0; i < 40; i++) {        // wreath of the film's flowers
+    const p = i / 40 * 4, e = Math.floor(p), f = (p - e) * B, [x, y] = [[X + f, Y], [X + B, Y + f], [X + B - f, Y + B], [X, Y + B - f]][e], o = pass ? 12 : 62;
+    const dx = x === X ? -o : x === X + B ? o : 0, dy = y === Y ? -o : y === Y + B ? o : 0;
+    pic(names[(i * 3 + pass * 5 + e) % 8], x + dx + rnd() * 26 - 13, y + dy + rnd() * 26 - 13, 130 + rnd() * 70, rnd() * 6.3);
+  }
+  g.fillStyle = "#fffafa"; g.beginPath(); g.roundRect(X, Y, B, B, 44); g.fill();
+  const q = new QRCodeLib.QRCode(-1, QRCodeLib.level.Q); q.addData($("url").value); q.make();
+  const n = q.getModuleCount(), u = Math.floor((B - 90) / n), x0 = 540 - n * u / 2, y0 = Y + B / 2 - n * u / 2, mid = n / 2;
+  g.fillStyle = "#6b0f35";
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) {
+    const eye = (r < 7 && k < 7) || (r < 7 && k > n - 8) || (r > n - 8 && k < 7);
+    if (eye || !q.isDark(r, k) || Math.hypot(r + .5 - mid, k + .5 - mid) < n * .1) continue;
+    g.beginPath(); g.roundRect(x0 + k * u, y0 + r * u, u + .3, u + .3, u * .2); g.fill();
+  }
+  for (const [r, k] of [[0, 0], [0, n - 7], [n - 7, 0]]) {
+    const x = x0 + k * u, y = y0 + r * u;
+    g.beginPath(); g.roundRect(x, y, 7 * u, 7 * u, u * 1.2); g.roundRect(x + u, y + u, 5 * u, 5 * u, u * .6); g.fill("evenodd");
+    g.beginPath(); g.roundRect(x + 2 * u, y + 2 * u, 3 * u, 3 * u, u * .5); g.fill();
+  }
+  const s = n * u * .0052; g.fillStyle = "#e2447c"; g.beginPath(); for (let i = 0; i <= 80; i++) { const a = i / 80 * 2 * Math.PI; g.lineTo(540 + 16 * Math.sin(a) ** 3 * s, Y + B / 2 - 2 - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * s); } g.fill();
+  // the butterfly resting on the corner
+  g.save(); g.translate(862, 338); g.rotate(.42); for (const d of [-1, 1]) { g.save(); g.scale(d * .9, 1); pic("wing", 68, 0, 136); g.restore(); } g.strokeStyle = "#6b1f3e"; g.lineCap = "round"; g.lineWidth = 12; g.beginPath(); g.moveTo(0, -28); g.lineTo(0, 50); g.stroke(); g.lineWidth = 3; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(0, -28); g.quadraticCurveTo(d * 8, -58, d * 28, -68); g.stroke(); } g.restore();
+  g.fillStyle = "#5a1433"; g.font = `400 60px ${HAND}`; g.fillText(CONTENT.qrLine, 540, 1300, 960);
+}
+draw();
+Promise.all(names.map(n => new Promise(r => { const m = new Image(); m.onload = () => { pics[n] = m; r(); }; m.onerror = r; m.src = `img/${n}.webp`; }))).then(draw)
+  .then(() => Promise.all(["700", "400"].map(w => document.fonts.load(w + ' 50px "Aref Ruqaa"', "لك")))).then(draw, () => {});
+$("url").oninput = draw;
+$("save").onclick = () => c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "for-loly-2027.png"; a.click(); });
+}
+</script>
+</body>
+</html>
