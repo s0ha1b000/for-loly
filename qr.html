@@ -10,6 +10,8 @@ main{max-width:460px;margin:auto}canvas{width:100%;display:block;border-radius:1
 input{width:100%;font:inherit;padding:12px 14px;border-radius:10px;border:1px solid #e2608f;background:#fff;color:#5a1433}
 button{font:inherit;font-weight:500;min-height:48px;padding:10px 24px;border:0;border-radius:26px;background:#8a1743;color:#fff;cursor:pointer}
 :focus-visible{outline:2px solid #8a1743;outline-offset:3px}
+html.big body{padding:0}html.big main{max-width:none;margin:0}html.big canvas{position:fixed;inset:0 auto auto 0;width:1080px;max-width:none;margin:0;border-radius:0;box-shadow:none}
+html.low canvas{top:-720px}
 </style>
 </head>
 <body>
@@ -56,6 +58,7 @@ function draw() {
   g.save(); g.translate(862, 338); g.rotate(.42); for (const d of [-1, 1]) { g.save(); g.scale(d * .9, 1); pic("wing", 68, 0, 136); g.restore(); } g.strokeStyle = "#6b1f3e"; g.lineCap = "round"; g.lineWidth = 12; g.beginPath(); g.moveTo(0, -28); g.lineTo(0, 50); g.stroke(); g.lineWidth = 3; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(0, -28); g.quadraticCurveTo(d * 8, -58, d * 28, -68); g.stroke(); } g.restore();
   g.fillStyle = "#5a1433"; g.font = `400 60px ${HAND}`; g.fillText(CONTENT.qrLine, 540, 1300, 960);
 }
+if (/^#(top|low)$/.test(location.hash)) document.documentElement.classList.add("big", location.hash.slice(1)); // full-size view, in two halves
 draw();
 Promise.all(names.map(n => new Promise(r => { const m = new Image(); m.onload = () => { pics[n] = m; r(); }; m.onerror = r; m.src = `img/${n}.webp`; }))).then(draw)
   .then(() => Promise.all(["700", "400"].map(w => document.fonts.load(w + ' 50px "Aref Ruqaa"', "لك")))).then(draw, () => {});
