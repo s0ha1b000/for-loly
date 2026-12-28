@@ -37,7 +37,6 @@ h1{font:700 clamp(50px,15vw,96px)/1.5 var(--hand)}
 #cap{position:absolute;inset-inline:4%;text-align:center;font:700 7.6cqw/1.5 var(--hand);opacity:0;transition:opacity .7s;text-wrap:balance;pointer-events:none;text-shadow:0 0 18px rgba(255,245,247,.95),0 0 5px rgba(255,245,247,.9)}
 #cap.on{opacity:1}#cap.top{top:9%}#cap.bottom{bottom:4%}
 #cap.middle{top:45%;color:#fff;font-size:9cqw;text-shadow:0 2px 16px rgba(130,20,70,.75)}
-#skip{position:absolute;top:12px;inset-inline-end:12px;min-height:44px;padding:8px 16px;opacity:.75;text-shadow:0 0 8px #fff}
 
 /* the clip */
 #turkey{min-height:100svh;display:grid;align-content:center;padding:40px 16px;background:linear-gradient(var(--blush),var(--pink))}
@@ -62,5 +61,15 @@ h1{font:700 clamp(50px,15vw,96px)/1.5 var(--hand)}
 #paper p:last-child{padding-bottom:clamp(40px,9vw,70px);margin:0;font-weight:700;color:var(--wine)}
 #paper i{font-style:normal;transition:opacity .5s}
 #paper.ink i{opacity:0}#paper.ink p.in i{opacity:1}
-#again{margin-top:46px;min-height:48px;padding:10px 26px;border-radius:26px;border:1.5px solid var(--wine);font-weight:500}
+#reply{position:relative;z-index:6;width:100%;max-width:660px;margin-top:64px;display:grid;gap:18px;color:var(--ink);animation:rise 1.2s both}
+#reply label{text-align:center;font:700 clamp(28px,8vw,38px)/1.5 var(--hand);color:var(--wine)}
+#answer{width:100%;min-height:240px;resize:none;overflow:hidden;padding:22px clamp(20px,6vw,40px);border:1.5px solid var(--petal);border-radius:6px;background:var(--paper);color:var(--ink);font:400 clamp(21px,5.4vw,25px)/2 var(--hand);box-shadow:0 26px 70px rgba(196,60,112,.3)}
+#answer:placeholder-shown{direction:rtl}
+#answer::placeholder{color:#a8587a;opacity:1}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.acts button{min-height:50px;padding:10px 28px;border-radius:26px;font-weight:500;border:1.5px solid var(--wine)}
+#send{background:var(--wine);color:#fff}
+#said{min-height:1.8em;text-align:center;color:var(--wine)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+#again{margin-top:24px;min-height:48px;padding:10px 26px;border-radius:26px;border:1.5px solid var(--wine);font-weight:500}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#air{display:none}}

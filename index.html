@@ -35,7 +35,6 @@
     <video id="movie" src="film.mp4" poster="film-poster.jpg" playsinline preload="auto"></video>
     <p id="cap" aria-live="polite"></p>
   </div>
-  <button id="skip" type="button">تخطّي</button>
 </section>
 
 <main id="rest" hidden>
@@ -49,9 +48,19 @@
   <section id="letter">
     <button id="bud" type="button" aria-describedby="hint"><canvas id="lotus" aria-hidden="true"></canvas><span id="hint"></span></button>
     <div id="fold" inert><article id="paper"></article></div>
+    <form id="reply" hidden>
+      <label for="answer" data-t="replyTitle"></label>
+      <textarea id="answer" rows="7" dir="auto"></textarea>
+      <div class="acts">
+        <button id="send" type="submit" data-t="replySend"></button>
+        <button id="copy" type="button" data-t="replyCopy"></button>
+      </div>
+      <p id="said" role="status"></p>
+    </form>
     <button id="again" type="button" data-t="again" hidden></button>
   </section>
 </main>
+<audio id="song" src="song.mp3" preload="auto" loop></audio>
 <canvas id="air" aria-hidden="true"></canvas>
 
 <script src="content.js"></script>

@@ -30,6 +30,13 @@ if (!calm) {
 }
 const puff = (x, y, n) => { if (!calm) for (let i = 0; i < n; i++) { const an = rand(0, 6.3), v = rand(2, 8); flock.push(newPetal({ x, y, vx: Math.cos(an) * v * .6, vy: Math.sin(an) * v - 3, g: .07, s: rand(14, 34), once: 1 })); } };
 
+/* the song: from the end of the second video through the letter and her answer */
+const song = $("song"); let wanted = false;
+const sing = () => { wanted = true; if (song.paused && !document.hidden) song.play().catch(() => {}); };
+const hush = () => { wanted = false; song.pause(); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) song.pause(); else if (wanted) sing(); });
+for (const ev of ["pointerup", "click"]) addEventListener(ev, () => { if (wanted) sing(); });   // if the phone blocked it, her next touch starts it
+
 /* the film */
 const movie = $("movie"), amb = $("amb").getContext("2d"); let last = -1, over = false;
 function watch() {
@@ -42,6 +49,7 @@ $("start").onclick = () => {
   over = false; $("open").classList.add("go"); $("film").hidden = false;
   movie.currentTime = 0; const p = movie.play(); movie.pause();          // unlock sound inside her tap
   Promise.resolve(p).catch(() => {});
+  wanted = false; Promise.resolve(song.play()).catch(() => {}); song.pause(); song.currentTime = 0;   // same for the song
   setTimeout(() => {
     $("open").hidden = true; scrollTo(0, 0); filming = true; last = -1;
     movie.play().catch(() => { movie.controls = true; }); watch();
@@ -52,14 +60,14 @@ function toClip() {
   drawBud(); requestAnimationFrame(() => { $("turkey").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); });
   setTimeout(() => { filming = false; $("film").hidden = true; scrollTo({ top: 0, behavior: "instant" }); playClip(); }, calm ? 0 : 1100);
 }
-movie.onended = toClip; $("skip").onclick = toClip;
+movie.onended = movie.onerror = toClip;
 
 /* the second video, then on to the letter */
 const clip = $("clip");
 const playClip = () => clip.play().catch(() => {});
 $("play").onclick = playClip;
-clip.onplay = () => { clip.controls = true; $("play").hidden = true; };
-clip.onended = () => { clip.controls = false; $("play").hidden = false; if (!open && Math.abs($("turkey").getBoundingClientRect().top) < innerHeight * .6) $("letter").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); };
+clip.onplay = () => { hush(); clip.controls = true; $("play").hidden = true; };
+clip.onended = () => { sing(); clip.controls = false; $("play").hidden = false; if (!open && Math.abs($("turkey").getBoundingClientRect().top) < innerHeight * .6) $("letter").scrollIntoView({ behavior: calm ? "auto" : "smooth" }); };
 
 /* the letter */
 for (const line of CONTENT.letter) { const p = document.createElement("p"); line.split(" ").forEach((w, i) => { const s = document.createElement("i"); s.textContent = w; s.style.transitionDelay = Math.min(i * 55, 3200) + "ms"; p.append(s, " "); }); $("paper").append(p); }
@@ -91,6 +99,7 @@ function loop(now) {
 }
 const go = () => { if (!running) { running = true; t0 = performance.now(); requestAnimationFrame(loop); } };
 let near = false; new IntersectionObserver(e => { near = e[0].isIntersecting; if (near) go(); }).observe(bud);
+new IntersectionObserver(e => { if (e[0].isIntersecting && clip.paused && !$("rest").hidden) sing(); }, { threshold: .4 }).observe(bud);
 function press() { if (open) return; held = true; $("hint").textContent = CONTENT.holding; go(); if (calm) bloom(); }
 function release() { if (open || !held) return; held = false; warm = Math.min(1, warm + .1); if (warm < .8) $("hint").textContent = CONTENT.hold; }
 bud.onpointerdown = e => { try { bud.setPointerCapture(e.pointerId); } catch {} press(); };
@@ -99,7 +108,7 @@ bud.oncontextmenu = e => e.preventDefault();
 bud.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) press(); } }; bud.onkeyup = bud.onblur = release;
 bud.onclick = e => { if (e.detail === 0 && !held) bloom(); };            // screen readers send a plain click
 function bloom() {
-  if (open) return; open = true; held = false; warm = 1; clip.pause();
+  if (open) return; open = true; held = false; warm = 1; clip.pause(); sing();
   const b = lo.getBoundingClientRect(); puff(b.left + b.width / 2, b.top + b.height * .5, 70); try { navigator.vibrate?.(120); } catch {}
   $("letter").classList.add("opened"); $("fold").inert = false; bud.tabIndex = -1; go();
   $("letter").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
@@ -108,9 +117,27 @@ function bloom() {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -18% 0px" });
     setTimeout(() => $("paper").querySelectorAll("p").forEach(p => io.observe(p)), 2300);
   }
-  setTimeout(() => $("again").hidden = false, calm ? 0 : 4200);
+  setTimeout(() => $("again").hidden = $("reply").hidden = false, calm ? 0 : 4200);
 }
+/* her answer: kept on her phone while she writes, sent through WhatsApp */
+const answer = $("answer"), KEY = "loly-answer"; answer.placeholder = CONTENT.replyHint;
+try { answer.value = localStorage.getItem(KEY) || ""; } catch {}
+const grow = () => { answer.style.height = "auto"; answer.style.height = answer.scrollHeight + 4 + "px"; };
+answer.oninput = () => { grow(); $("said").textContent = ""; try { localStorage.setItem(KEY, answer.value); } catch {} };
+const words = () => { const t = answer.value.trim(); if (!t) { $("said").textContent = CONTENT.replyEmpty; answer.focus(); } return t; };
+$("reply").onsubmit = e => {
+  e.preventDefault(); const t = words(); if (!t) return;
+  const link = `https://wa.me/${CONTENT.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(t)}`;
+  const b = $("send").getBoundingClientRect(); puff(b.left + b.width / 2, b.top, 40);
+  if (!window.open(link, "_blank")) location.href = link;
+};
+$("copy").onclick = async () => {
+  const t = words(); if (!t) return;
+  let ok = true; try { await navigator.clipboard.writeText(t); } catch { answer.select(); ok = document.execCommand("copy"); }
+  $("said").textContent = ok ? CONTENT.replyCopied : CONTENT.replyCopyFail;
+};
 $("again").onclick = () => {
+  hush(); $("reply").hidden = true;
   clip.pause(); clip.currentTime = 0; open = false; warm = shown = 0; bud.tabIndex = 0; $("letter").classList.remove("opened"); $("fold").inert = true; $("hint").textContent = CONTENT.hold;
   $("paper").classList.remove("ink"); $("paper").querySelectorAll("p").forEach(p => p.classList.remove("in"));
   $("again").hidden = true; $("rest").hidden = true; $("open").hidden = false; $("open").classList.remove("go"); document.body.classList.add("locked"); scrollTo({ top: 0, behavior: "instant" }); $("start").focus({ preventScroll: true });
